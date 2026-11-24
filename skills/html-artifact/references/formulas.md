@@ -1,6 +1,9 @@
 # Formulas
 
-Put MathML directly in `SECTIONS_HTML`. Use inline math for short expressions, such as `<math><mi>x</mi><mo>=</mo><mn>2</mn></math>`. For a displayed equation, wrap it as follows.
+Write MathML directly in `sectionsHtml`, converting any supplied LaTeX. Keep operators, order, and limits as in the source, and define symbols and units in the surrounding text.
+
+- Inline: `<math><mi>x</mi><mo>=</mo><mn>2</mn></math>`.
+- Displayed: wrap it in `.formula`. The block grows to fit fractions and indices, and wide equations scroll sideways.
 
 ```html
 <div class="formula">
@@ -10,6 +13,6 @@ Put MathML directly in `SECTIONS_HTML`. Use inline math for short expressions, s
 </div>
 ```
 
-Define symbols and units in the surrounding text. Preserve operators, order, and limits. Convert supplied LaTeX to MathML during generation. Use `mfrac` for fractions, `msup` for powers, `msub` for subscripts, and `msqrt` for square roots. The browser renders the formula offline.
+Use `mfrac` for fractions, `msup` for powers, `msub` for subscripts, and `msqrt` for roots. Let the template size the block; give it no height of its own.
 
-Let the block grow to fit fractions, roots, and indices. Keep the template’s `formula` spacing and avoid fixed heights, `max-height`, or vertical scrolling. Wide equations can scroll horizontally inside the column. On a narrow screen with large text, check that the numerator and denominator are fully visible.
+Done when, on a narrow screen with large text, every numerator, denominator, and index is fully visible.

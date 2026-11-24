@@ -15,8 +15,8 @@ function fixture(large, firstHeading = 'Preparação do <em>material</em>') {
     <h3> </h3></section><section><h2>Próximos passos</h2></section>`;
   const extras = large ? Array.from({length:32}, (_, i) => `<section><h2>Entrada ${i + 1}</h2></section>`).join('') : '';
   const fields = {
-    TITLE:'Guia', TYPE_AND_DATE:'Manual', INTRO:'Consulte as seções.',
-    SECTIONS_HTML:article + extras, SOURCES_HTML:'<p>Manual.</p>', GLOSSARY_JSON:{}
+    title:'Guia', typeAndDate:'Manual', intro:'Consulte as seções.',
+    sectionsHtml:article + extras, sourcesHtml:'<p>Manual.</p>', glossary:{}
   };
   return generateHtml(fields);
 }

@@ -1,10 +1,30 @@
 # Diagrams
 
-- Place each figure directly inside its section. Use `<figure><div class="fig"><svg role="img" aria-label="..." viewBox="0 0 W H" style="width:100%">...</svg></div><figcaption>...</figcaption></figure>`. In both themes, the drawing can extend past the text column while the caption follows the reading width.
-- Set a content-based `min-width` on the SVG if the labels need more room. On narrow screens, the figure scrolls inside `.fig`.
-- Use `currentColor` for text and strokes. Use color to convey meaning. For example, pair `fill="var(--color-primary-fill)"` with `stroke="var(--color-primary-stroke)"`.
-- For flows, use `svg.diagram-flow`. Apply the [palette](palette.md) to node rectangles and keep labels in `currentColor`. Explicit SVG fill and stroke values take precedence, including `none`.
-- Inherit the figure’s font family. Use `var(--font-size-diagram-label)` for labels and `var(--font-size-diagram-note)` for notes. Keep labels brief (typically one to three words in English). Put explanations in the caption.
-- Define arrowheads with `<defs><marker id="arrow" ...>` and `marker-end="url(#arrow)"`. Label arrows with the action or timing, such as “reads” or “every 30 s.”
-- Align elements on a 10 px grid and leave 20% spare width in boxes for differences between fonts.
-- Give each drawing one point. Place comparisons side by side. Arrange flows in the document’s reading direction and layers from top to bottom. Add a legend when symbols or colors recur.
+Give each drawing one point. Place comparisons side by side, flows in reading direction, and layers from top to bottom.
+
+## Structure
+
+```html
+<figure>
+  <div class="fig">
+    <svg role="img" aria-label="What the drawing shows" viewBox="0 0 W H" style="width:100%">…</svg>
+  </div>
+  <figcaption>The point of the drawing.</figcaption>
+</figure>
+```
+
+- Place each figure directly inside its section. The drawing may extend past the text column; the caption follows the reading width.
+- Every SVG has `role="img"` and an `aria-label` in the page language. This applies to charts too.
+- When labels need room, set a content-based `min-width` on the SVG. On narrow screens the figure then scrolls inside `.fig`.
+
+## Labels and color
+
+- Labels inherit the figure’s font. Size them with `var(--font-size-diagram-label)`, and notes with `var(--font-size-diagram-note)`. Keep labels to one to three words and put explanations in the caption.
+- Use `currentColor` for text and strokes, and color only to carry meaning. A shape that holds a label takes a `-surface` fill; a colored label takes a `-text` fill (see the [palette](palette.md)). Add a legend when symbols or colors recur.
+- Align elements on a 10 px grid. Leave 20% spare width in boxes, because the reader may switch fonts.
+
+## Flows
+
+- Use `svg.diagram-flow`. Give node rectangles a `data-tone` from the [palette](palette.md), such as `<rect data-tone="primary" …/>`. Their fill is the tone’s `-surface`, so labels stay readable. Rectangles without one take the neutral tone. Explicit `fill` and `stroke` values, including `none`, take precedence.
+- Define arrowheads once with `<defs><marker id="arrow" …>` and use `marker-end="url(#arrow)"`. Label each arrow with its action or timing, such as “reads” or “every 30 s.”
+- See the flow in [guide.pt-BR.json](../examples/guide.pt-BR.json).

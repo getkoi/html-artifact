@@ -1,26 +1,35 @@
 # Search and filters
 
-## When to use search
+Search suits pages readers look up by name, such as glossaries, catalogs, indicator lists, or FAQs. A guide read in order relies on the contents list instead.
 
-Use search for reference pages with about 20 or more entries readers look up by name, such as glossaries, catalogs, indicator lists, or FAQs. For a short list or a guide read in sequence, use the table of contents and the browser’s Find command. Add a category filter only when entries already have tags and there are more than three categories.
+## Add the built-in search
 
-## Behavior
+The template ships the search. Write two things in `sectionsHtml`:
 
-- Put a sticky `.search` bar just before the first group of entries. Use `top:0`, `var(--color-page-background)`, and a bottom border.
-- During a search, hide the article sections and show one ranked list below the bar. Scroll to the start of the results with `behavior: 'instant'` after each search.
-- Rank matches in the item name first, then the formula or definition, then supporting text. Keep document order for ties. Exclude cautionary text or negative mentions that would produce unrelated matches.
-- Match at the start of words. For Portuguese and English, ignore case and accents and match terms up to three letters as whole words. Require every query term to match. Adapt word boundaries and case handling when adding languages.
-- Use `role="status"` for the count and query. Localize the result count, singular and plural forms, and empty state. If nothing matches, suggest another word, abbreviation, or category.
-- Show the clear button only during an active search. Escape clears it too. Restore the sections and scroll back to the bar.
-- Listen for `artifact:navigate` on `nav.toc`. The event exposes `detail.heading` and `detail.section`. Clear filters and restore sections synchronously so focus and scrolling reach the destination.
-- Clone result cards with `cloneNode(true)`. Keep glossary events delegated to the document so they work on clones.
+1. One empty bar just before the first group of entries. Give it a short placeholder with real terms from the page.
 
-## Appearance
+   ```html
+   <div class="search" data-search data-placeholder="Try 404, redirect, or cache"></div>
+   ```
 
-The template applies `--control-target-size` and `--radius-control` to controls inside `.search`. Use `var(--font-size-input)`, `var(--color-border-subtle)`, and `var(--color-surface-raised)` for text size, border, and background. Style the select with `appearance:none` and a CSS arrow so it aligns with the field.
+2. A `data-entry` attribute on each entry. Use block elements such as `.card`, `article`, or `div`, not table rows.
 
-On narrow screens, put the field on the first row and the filter, count, and clear button below. Use a short placeholder with real terms from the page.
+   ```html
+   <div class="card" data-entry data-name="404 Not Found" data-category="4xx Client error">
+     <h4>404 Not Found</h4>
+     <p data-def>The server has no resource at this URL.</p>
+   </div>
+   ```
 
-## Test search
+| Attribute | Effect |
+| --- | --- |
+| `data-name` | Name used for ranking. Without it, the first `h3`–`h6`, `dt`, `.k`, or `strong` in the entry. |
+| `data-def` | On child elements: the definition. It ranks below the name. |
+| `data-category` | Category for the filter. The filter appears only with more than three categories. Show it on the entry as a tag with a `series-*` tone from the [palette](palette.md), one tone per category. |
+| `data-search-ignore` | On child elements: text left out of matching, such as warnings or “not to be confused with” notes. |
 
-Start halfway down the page. In a headless browser, try a short abbreviation, an accented word without its accent where appropriate, a category, and an absent term. Check the first result is visible, ranking and counts make sense, and clearing restores the page. Repeat at 420 px.
+See [catalog.en-US.json](../examples/catalog.en-US.json) for a full page.
+
+Results rank name matches above definition matches above other text. Terms of up to three characters match whole words only, so put the abbreviations readers type in `data-name`.
+
+Done when a short abbreviation, an accented word typed without its accent, and each category all return the expected entries. `scripts/check.cjs` covers a real term, an absent term, and Escape.
