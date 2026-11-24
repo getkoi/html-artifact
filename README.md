@@ -46,7 +46,7 @@ Content files use camelCase field names. Older files with uppercase names (`TITL
 
 ## Check a page
 
-`scripts/check.cjs` opens a generated page in headless Chromium with the network blocked. It checks the contents list, contrast in Paper and Box in light and dark modes, the glossary card, the built-in search, the layout at 375 px with large text, and script errors. It needs Playwright; when it is missing, the script prints how to install it, including how to use an installed Chrome instead of downloading Chromium.
+`scripts/check.cjs` opens a generated page in a headless browser with the network blocked. It checks the contents list, contrast in Paper and Box in light and dark modes, the glossary card, the built-in search, the layout at 375 px with large text, and script errors. It needs the Playwright package, and when it is missing the script prints how to install it. For the browser, it uses one already on the system, trying Chrome, Edge, Brave, Vivaldi, Chromium, and Arc, in that order, and prints which one it used. Only when none is installed does it ask for Playwright’s own Chromium. Set `CHECK_BROWSER` to a channel (`chrome`, `msedge`) or to the path of any Chromium-based browser to choose one. Safari and the system Firefox cannot be used: Playwright drives only its own builds of those.
 
 ```bash
 node skills/html-artifact/scripts/check.cjs page.html --screenshots shots

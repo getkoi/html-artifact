@@ -6,7 +6,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test tests/generate.cjs",
+    "test": "node --test tests/generate.cjs tests/browser-choice.cjs",
     "test:browser": "node tests/appearance.cjs && node tests/toc.cjs && node tests/theme.cjs && node tests/examples.cjs"
   },
   "devDependencies": {

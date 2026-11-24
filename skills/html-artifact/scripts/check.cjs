@@ -1,8 +1,11 @@
-// Checks a generated page in headless Chromium: offline load, contents list,
+// Checks a generated page in a headless Chromium-based browser: offline load, contents list,
 // themes and contrast, glossary, narrow layout, and the built-in search.
 // Usage: node check.cjs page.html [--screenshots dir]
+// It uses a browser already on the system when it finds one. To pick one, set
+// CHECK_BROWSER to a channel (chrome, msedge) or to the path of a Chromium-based executable.
 const { createRequire } = require('node:module');
-const { mkdirSync } = require('node:fs');
+const { existsSync, mkdirSync } = require('node:fs');
+const { homedir } = require('node:os');
 const { resolve, join } = require('node:path');
 const { pathToFileURL } = require('node:url');
 
@@ -13,9 +16,52 @@ function loadPlaywright() {
   return null;
 }
 
-const browserHint = 'Pick a browser:\n' +
-  '  With Google Chrome installed, skip the download and run: PLAYWRIGHT_CHANNEL=chrome node check.cjs page.html\n' +
-  '  Otherwise download the matching Chromium (about 150 MB): npx playwright install chromium';
+const browserHint = 'No Chromium-based browser was found (Chrome, Edge, Brave, Vivaldi, or Chromium).\n' +
+  '  Install one of them, or set CHECK_BROWSER to the path of one you have.\n' +
+  '  Otherwise download the Chromium build Playwright expects (about 150 MB): npx playwright install chromium';
+
+// Chromium-based browsers Playwright can drive, found by their usual install paths.
+// Safari and the system Firefox are left out: Playwright only drives its own builds of those.
+function installedBrowsers() {
+  if (process.platform === 'darwin') {
+    const apps = [['Brave Browser', 'Brave Browser'], ['Vivaldi', 'Vivaldi'], ['Chromium', 'Chromium'], ['Arc', 'Arc']];
+    return ['/Applications', join(homedir(), 'Applications')].flatMap(dir =>
+      apps.map(([name, binary]) => [name, join(dir, `${name}.app/Contents/MacOS/${binary}`)]));
+  }
+  if (process.platform === 'win32') {
+    const roots = [process.env.PROGRAMFILES, process.env['PROGRAMFILES(X86)'], process.env.LOCALAPPDATA].filter(Boolean);
+    return roots.flatMap(root => [
+      ['Brave Browser', join(root, 'BraveSoftware/Brave-Browser/Application/brave.exe')],
+      ['Vivaldi', join(root, 'Vivaldi/Application/vivaldi.exe')],
+      ['Chromium', join(root, 'Chromium/Application/chrome.exe')]
+    ]);
+  }
+  return [['Brave Browser', '/usr/bin/brave-browser'], ['Brave Browser', '/usr/bin/brave'], ['Vivaldi', '/usr/bin/vivaldi'],
+    ['Chromium', '/usr/bin/chromium'], ['Chromium', '/usr/bin/chromium-browser'], ['Chromium', '/snap/bin/chromium']];
+}
+
+// Tries, in order: CHECK_BROWSER or PLAYWRIGHT_CHANNEL, Chrome, Edge, other installed
+// Chromium-based browsers, then Playwright's own Chromium. Returns the first that launches.
+async function launchBrowser(chromium) {
+  const chosen = process.env.CHECK_BROWSER || process.env.PLAYWRIGHT_CHANNEL;
+  const attempts = chosen
+    ? [[chosen, /[\\/]/.test(chosen) ? { executablePath: chosen } : { channel: chosen }]]
+    : [
+      ['Google Chrome', { channel: 'chrome' }],
+      ['Microsoft Edge', { channel: 'msedge' }],
+      ...installedBrowsers().filter(([, path]) => existsSync(path)).map(([name, path]) => [name, { executablePath: path }]),
+      ["Playwright's Chromium", {}]
+    ];
+  const failures = [];
+  for (const [name, options] of attempts) {
+    try {
+      return { browser: await chromium.launch({ ...options, timeout: 20000 }), name };
+    } catch (error) {
+      failures.push(`${name}: ${error.message.split('\n')[0]}`);
+    }
+  }
+  return { failures };
+}
 
 function contrast(a, b) {
   const luminance = rgb => {
@@ -34,8 +80,9 @@ async function main() {
   if (!file) throw Object.assign(new Error('Usage: node check.cjs page.html [--screenshots dir]'), { code: 2 });
   const playwright = loadPlaywright();
   if (!playwright) {
-    console.error('Playwright is not installed. Install the package first:\n' +
-      '  npm install --no-save --package-lock=false playwright\n' + browserHint);
+    console.error('Playwright is not installed. Install the package:\n' +
+      '  npm install --no-save --package-lock=false playwright\n' +
+      'The check then uses Chrome, Edge, Brave, Vivaldi, or Chromium if one is installed, with no browser download.');
     process.exitCode = 2;
     return;
   }
@@ -43,16 +90,14 @@ async function main() {
 
   const results = [];
   const report = (ok, name, detail = '') => results.push({ ok, name, detail });
-  let browser;
-  try {
-    browser = await playwright.chromium.launch(process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {});
-  } catch (error) {
-    // The package is present but its browser build is not, often after a version change.
-    if (!/Executable doesn't exist|is not found at|Chromium distribution/i.test(error.message)) throw error;
-    console.error('Playwright cannot find its browser.\n' + browserHint);
+  const { browser, name: browserName, failures } = await launchBrowser(playwright.chromium);
+  if (!browser) {
+    const chosen = process.env.CHECK_BROWSER || process.env.PLAYWRIGHT_CHANNEL;
+    console.error(chosen ? `Could not launch ${failures[0]}` : browserHint);
     process.exitCode = 2;
     return;
   }
+  console.log(`Browser: ${browserName}\n`);
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     const errors = [], remote = [];
@@ -267,7 +312,11 @@ async function main() {
   if (failed) process.exitCode = 1;
 }
 
-main().catch(error => {
-  console.error(error.message);
-  process.exitCode = error.code === 2 ? 2 : 1;
-});
+if (require.main === module) {
+  main().catch(error => {
+    console.error(error.message);
+    process.exitCode = error.code === 2 ? 2 : 1;
+  });
+}
+
+module.exports = { launchBrowser, installedBrowsers };
