@@ -43,7 +43,7 @@ When the sources use a term without defining it, the entry may define it from ge
 node <skill-directory>/scripts/generate.cjs content.json page.html
 ```
 
-Run it until it prints no `warning:` lines. Save the page with a short descriptive name, such as `rfc-session-cache.html`, in the user’s working folder, with its content file beside it. Publish it if the session can publish HTML artifacts; otherwise give the user its path.
+Run it until it prints no `warning:` lines. Save the page with a short descriptive name, such as `rfc-session-cache.html`, in the user’s working folder, with its content file beside it. Publish it if the session can publish HTML artifacts; otherwise give the user its path. Without Node, follow [text-only chats](references/text-only.md).
 
 ## 5. Check
 
@@ -51,6 +51,6 @@ Run it until it prints no `warning:` lines. Save the page with a short descripti
 node <skill-directory>/scripts/check.cjs page.html --screenshots <dir>
 ```
 
-Run it until every line is `PASS`. If it reports Playwright missing, ask the user before installing what it names. In the screenshots, every figure is legible and no labels overlap, in Paper light and Box dark. Then compare the page against the sources, item by item, until every number, date, name, and link matches.
+Run it until every line is `PASS`. If it reports Playwright missing, ask the user before installing what it names, or use the browser route below. In the screenshots, every figure is legible and no labels overlap, in Paper light and Box dark. Then compare the page against the sources, item by item, until every number, date, name, and link matches.
 
-When the check cannot run, use a browser you control, and report which checks were skipped. Without Node at all, follow [text-only chats](references/text-only.md).
+Without Node or Playwright, run the same checks in a browser you control. Open the page, run the whole of [check-page.js](scripts/check-page.js) in it, and fix every `FAIL` in the `lines` it returns. Then resize the window to about 375 px, run `htmlArtifactCheck({ only: ['narrow'] })`, and look at Paper light and Box dark yourself. If the browser tool will not run scripts on a local file, serve the folder over http first, for example with `python3 -m http.server`. Report any check you could not run.
