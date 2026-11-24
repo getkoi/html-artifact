@@ -13,6 +13,10 @@ function loadPlaywright() {
   return null;
 }
 
+const browserHint = 'Pick a browser:\n' +
+  '  With Google Chrome installed, skip the download and run: PLAYWRIGHT_CHANNEL=chrome node check.cjs page.html\n' +
+  '  Otherwise download the matching Chromium (about 150 MB): npx playwright install chromium';
+
 function contrast(a, b) {
   const luminance = rgb => {
     const [r, g, bl] = rgb.map(c => c / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
@@ -30,8 +34,8 @@ async function main() {
   if (!file) throw Object.assign(new Error('Usage: node check.cjs page.html [--screenshots dir]'), { code: 2 });
   const playwright = loadPlaywright();
   if (!playwright) {
-    console.error('Playwright is not installed. Install it, then run this check again:\n' +
-      '  npm install --no-save --package-lock=false playwright\n  npx playwright install chromium');
+    console.error('Playwright is not installed. Install the package first:\n' +
+      '  npm install --no-save --package-lock=false playwright\n' + browserHint);
     process.exitCode = 2;
     return;
   }
@@ -39,7 +43,16 @@ async function main() {
 
   const results = [];
   const report = (ok, name, detail = '') => results.push({ ok, name, detail });
-  const browser = await playwright.chromium.launch(process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {});
+  let browser;
+  try {
+    browser = await playwright.chromium.launch(process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {});
+  } catch (error) {
+    // The package is present but its browser build is not, often after a version change.
+    if (!/Executable doesn't exist|is not found at|Chromium distribution/i.test(error.message)) throw error;
+    console.error('Playwright cannot find its browser.\n' + browserHint);
+    process.exitCode = 2;
+    return;
+  }
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     const errors = [], remote = [];

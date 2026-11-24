@@ -46,7 +46,7 @@ Content files use camelCase field names. Older files with uppercase names (`TITL
 
 ## Check a page
 
-`scripts/check.cjs` opens a generated page in headless Chromium with the network blocked. It checks the contents list, contrast in Paper and Box in light and dark modes, the glossary card, the built-in search, the layout at 375 px with large text, and script errors. It needs Playwright (see [Test template changes](#test-template-changes)).
+`scripts/check.cjs` opens a generated page in headless Chromium with the network blocked. It checks the contents list, contrast in Paper and Box in light and dark modes, the glossary card, the built-in search, the layout at 375 px with large text, and script errors. It needs Playwright; when it is missing, the script prints how to install it, including how to use an installed Chrome instead of downloading Chromium.
 
 ```bash
 node skills/html-artifact/scripts/check.cjs page.html --screenshots shots
@@ -83,17 +83,33 @@ Reading surfaces use 35% transparency and a 12 px blur. Settings and contents us
 
 ## Test template changes
 
-Run from the repository root. Browser tests use Playwright and Chromium.
+Run from the repository root. The skill itself needs no npm packages. Only the browser tests and `check.cjs` use Playwright, pinned in `package.json` so the package and its browser build match.
 
 ```bash
-node --test tests/generate.cjs
-npm install --no-save --package-lock=false playwright
-npx playwright install chromium
-node tests/appearance.cjs
-node tests/toc.cjs
-node tests/theme.cjs
-for f in skills/html-artifact/examples/*.json; do node skills/html-artifact/scripts/generate.cjs "$f" "/tmp/$(basename "$f" .json).html" --strict && node skills/html-artifact/scripts/check.cjs "/tmp/$(basename "$f" .json).html"; done
+npm install
 ```
+
+```bash
+npm test
+```
+
+With Google Chrome installed, run the browser tests on it and skip the Chromium download:
+
+```bash
+PLAYWRIGHT_CHANNEL=chrome npm run test:browser
+```
+
+Otherwise, download the matching Chromium once (about 150 MB), then run them:
+
+```bash
+npx playwright install chromium
+```
+
+```bash
+npm run test:browser
+```
+
+`test:browser` covers appearance, the contents list, the theme picker inside a host, and `check.cjs` on every bundled example.
 
 Check previews, all four font settings, text sizes, and saved preferences after reloading. Test Paper and Box in light and dark modes on a wide screen and at 500 px. Check that figures and tables use the same colors for the same categories.
 
