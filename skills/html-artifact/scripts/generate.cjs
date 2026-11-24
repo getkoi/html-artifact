@@ -149,6 +149,12 @@ function lintContent(input) {
       warnings.push('An <svg> lacks role="img" or an accessible name: ' + svg.slice(0, 80));
     }
   }
+  // Box shows every tone in gray, so a caption that names a color stops matching the figure.
+  const colorWords = /(?<![\p{L}])(red|green|blue|orange|purple|yellow|teal|pink|violet|vermelh[oa]s?|verdes?|azul|azuis|laranjas?|rox[oa]s?|amarel[oa]s?|lilás)(?![\p{L}])/iu;
+  for (const [, caption] of sections.matchAll(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/gi)) {
+    const word = visibleText(caption).match(colorWords);
+    if (word) warnings.push('A caption names the color "' + word[1] + '". Point to the part by its label or position instead, since Box shows tones in gray.');
+  }
   const remote = sections.match(/<(img|script|link|iframe|video|audio|source)\b[^>]*\s(src|href)\s*=\s*["']https?:/gi);
   if (remote) warnings.push('The page loads ' + remote.length + ' remote resource(s), so it will not work offline.');
 

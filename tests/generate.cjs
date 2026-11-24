@@ -99,3 +99,10 @@ test('introHtml keeps markup in the opening and still requires a string', () => 
   assert.match(html, /<p class="lede">Read <strong>this<\/strong>.<\/p>/);
   assert.throws(() => generateHtml({ ...fields, introHtml: 1 }), /introHtml/);
 });
+
+test('warns when a caption points to a part of a figure by color', () => {
+  const caption = text => lintContent({ ...fields, sectionsHtml: `<section><h2>A</h2><h3>HTML</h3><figure><figcaption>${text}</figcaption></figure></section>` });
+  assert.match(caption('O pedaço vermelho sai das reservas.').join('\n'), /names the color "vermelho"/);
+  assert.match(caption('The <b>green</b> bars grow.').join('\n'), /names the color "green"/);
+  assert.deepEqual(caption('O pedaço de cima sai das reservas. Greenfield projects.'), []);
+});
