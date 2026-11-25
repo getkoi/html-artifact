@@ -1,9 +1,30 @@
 # Color palette
 
-In the [template](../templates/artifact.html), `visual-themes` defines the Paper palette and Box overrides the same properties. The `color-modes` block reads `input:checked`. Each `light-dark()` pair gives the light color first and the dark color second. Change a pair to update every component that uses it.
+The template defines these tokens for Paper and Box, in light and dark modes. Use the tokens, and every theme follows.
 
-- Use `--color-page-background` for the page and `--color-surface-raised` for cards and popovers.
-- Use `--color-text-primary` for body text, `--color-text-secondary` for captions, and `--color-border-subtle` for dividers.
-- Use `--color-accent` for links, emphasis, and focus indicators.
-- Pair `-stroke` outlines with `-fill` backgrounds. Semantic `data-tone` values are `primary`, `secondary`, `attention`, `neutral`, and `critical`. Use `series-1` through `series-5` for categories. Box gives each series a distinct gray fill and stroke in both modes.
-- Use the same tone for a series across bars, legends, and table tags. For example, pair `<rect data-tone="series-2" width="40" height="8"/>` in `svg.diagram-bars` with `<span class="tag" data-tone="series-2">Group B</span>`. Label each series in text. Use patterns or line styles for additional series.
+| Token or tone | Use |
+| --- | --- |
+| `--color-page-background` | Page |
+| `--color-surface-raised` | Cards and popovers |
+| `--color-text-primary` | Body text |
+| `--color-text-secondary` | Captions |
+| `--color-border-subtle` | Dividers |
+| `--color-accent` | Links, emphasis, focus |
+| `data-tone`: `primary`, `secondary`, `attention`, `neutral`, `critical` | Meaning, such as approved or blocked |
+| `data-tone`: `series-1` to `series-5` | Categories in charts, legends, and tags |
+
+## Marks, surfaces, and text
+
+Each tone has four variants. Pick by what the element does:
+
+| Variant | For | Example |
+| --- | --- | --- |
+| `--color-{tone}-fill`, `-stroke` | Chart marks: bars, lines, swatches | `<rect data-tone="series-2" …/>` in `svg.diagram-bars` |
+| `--color-{tone}-surface` | A background that holds text: tags, diagram nodes, notes | `<rect fill="var(--color-attention-surface)" stroke="var(--color-attention-stroke)" …/>` |
+| `--color-{tone}-text` | Text in a tone color | `<span class="tone-text" data-tone="critical">Blocked</span>`, or `<text fill="var(--color-critical-text)">` |
+
+Every `-text`, `--color-text-primary`, and `--color-text-secondary` reaches 4.5:1 on the page, on `--color-surface-raised`, and on every `-surface`, in all four themes. Box fills are mid grays chosen to tell chart series apart, so text placed on a `-fill` fails there.
+
+- A category keeps one tone everywhere it appears. For example, `<rect data-tone="series-2" …/>` in a chart pairs with `<span class="tag" data-tone="series-2">Group B</span>` in a table.
+- Label every series in text. Beyond five series, use patterns or line styles.
+- `scripts/check.cjs` measures every text against the surface behind it, SVG labels included. Fix each one it reports.

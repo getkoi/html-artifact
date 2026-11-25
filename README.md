@@ -18,13 +18,13 @@ You can also run the generator from a local copy of the repository. It uses Node
 
 ```json
 {
-  "LANGUAGE": "en-US",
-  "TITLE": "Quick start",
-  "TYPE_AND_DATE": "Guide",
-  "INTRO": "An example offline reading page.",
-  "SECTIONS_HTML": "<section><h2>Getting started</h2><p>Open this file in a browser.</p></section>",
-  "SOURCES_HTML": "",
-  "GLOSSARY_JSON": {}
+  "language": "en-US",
+  "title": "Quick start",
+  "typeAndDate": "Guide",
+  "intro": "An example offline reading page.",
+  "sectionsHtml": "<section><h2>Getting started</h2><p>Open this file in a browser.</p></section>",
+  "sourcesHtml": "",
+  "glossary": {}
 }
 ```
 
@@ -34,11 +34,25 @@ From the repository root, run:
 node skills/html-artifact/scripts/generate.cjs content.json page.html
 ```
 
-Open `page.html` in a browser. Set `LANGUAGE` to `en-US` for US English or `pt-BR` for Brazilian Portuguese. If omitted, it defaults to `pt-BR`. This sets the page language and built-in interface labels; it does not translate your content.
+The generator prints `warning:` lines for common mistakes, such as a section without an `h2`, a glossary term missing from the text, or a repeated ID. Add `--strict` to stop without writing the page. `sectionsHtml` and `sourcesHtml` also accept a list of lines, which keeps long JSON readable.
+
+For complete content files, see the [examples](skills/html-artifact/examples): an RFC map in Portuguese with every layout block, and a searchable catalog in English.
+
+Open `page.html` in a browser. Set `language` to `en-US` for US English or `pt-BR` for Brazilian Portuguese. If omitted, it defaults to `pt-BR`. This sets the page language and built-in interface labels; it does not translate your content.
 
 In a text-only chat, supply the skill, [HTML template](skills/html-artifact/templates/artifact.html), source material, and the selected language’s writing guide and interface dictionary. Include only the layout guides needed for the page.
 
-Existing JSON files with Portuguese field names still work. Use the English field names shown above for new files.
+Content files use camelCase field names. Older files with uppercase names (`TITLE`, `SECTIONS_HTML`) or the original Portuguese ones (`TITULO`, `SECOES_HTML`) still work; when a file mixes them, the camelCase name wins.
+
+## Check a page
+
+The checks live in `scripts/check-page.js`, a plain script that runs inside the page in any browser. They cover the contents list, text contrast against the surface behind it in Paper and Box, light and dark, the glossary card, the built-in search and its filters, remote resources, and the layout at 375 px with large text. Paste the file into a browser's console or an agent's browser tool; it returns a report with one `PASS` or `FAIL` line per check. Some tools only run scripts on pages served over http, so serve a local folder with `python3 -m http.server` if needed.
+
+`scripts/check.cjs` runs the same checks through Playwright, and adds a blocked network, script errors, a 375 px viewport, and screenshots. It needs the Playwright package, and when it is missing the script prints how to install it. For the browser, it uses one already on the system, trying Chrome, Edge, Brave, Vivaldi, Chromium, and Arc, in that order, and prints which one it used. Only when none is installed does it ask for Playwright’s own Chromium. Set `CHECK_BROWSER` to a channel (`chrome`, `msedge`) or to the path of any Chromium-based browser to choose one. Safari and the system Firefox cannot be used: Playwright drives only its own builds of those.
+
+```bash
+node skills/html-artifact/scripts/check.cjs page.html --screenshots shots
+```
 
 ## Languages
 
@@ -54,8 +68,8 @@ The marks in the upper left open a table of contents built from headings `h2` th
 
 Find these style blocks by ID in the [template](skills/html-artifact/templates/artifact.html):
 
-- `visual-themes` defines light and dark OKLCH color pairs. Chart series, legends, and table tags share five colors in Paper and five grays in Box.
-- `color-modes` follows the reader’s choice or system preference.
+- `visual-themes` defines light and dark OKLCH color pairs. Each tone has `-fill` and `-stroke` for chart marks, `-surface` for backgrounds that hold text, and `-text` for tone-colored text. Paper uses five colors and Box five grays.
+- `color-modes` follows the reader’s choice, the host’s `data-theme`, or the system preference, in that order. A host such as the claude.ai viewer owns `data-theme` on the root, so the page’s picker sets `data-reading-theme` on `body` instead.
 - `typography` sets the type scale. Article sizes follow `--font-size-body`. The main heading and table of contents use fluid sizes.
 - `reading-components` styles the article, diagrams, dividers, and settings previews.
 - `navigation-settings` positions the controls and adjusts the scale and weight of contents labels. Pointer entry and exit thresholds live in `document-navigation`.
@@ -71,16 +85,34 @@ Reading surfaces use 35% transparency and a 12 px blur. Settings and contents us
 
 ## Test template changes
 
-Run from the repository root. Browser tests use Playwright and Chromium.
+Run from the repository root. The skill itself needs no npm packages. Only the browser tests and `check.cjs` use Playwright, pinned in `package.json` so the package and its browser build match.
 
 ```bash
-node --test tests/generate.cjs
-npm install --no-save --package-lock=false playwright
-npx playwright install chromium
-node tests/appearance.cjs
-node tests/toc.cjs
+npm install
 ```
+
+```bash
+npm test
+```
+
+With Google Chrome installed, run the browser tests on it and skip the Chromium download:
+
+```bash
+PLAYWRIGHT_CHANNEL=chrome npm run test:browser
+```
+
+Otherwise, download the matching Chromium once (about 150 MB), then run them:
+
+```bash
+npx playwright install chromium
+```
+
+```bash
+npm run test:browser
+```
+
+`test:browser` covers appearance, the contents list, the theme picker inside a host, and `check.cjs` on every bundled example.
 
 Check previews, all four font settings, text sizes, and saved preferences after reloading. Test Paper and Box in light and dark modes on a wide screen and at 500 px. Check that figures and tables use the same colors for the same categories.
 
-Navigate the contents and glossary with a mouse, keyboard, and touch. Follow adjacent subtopics. Check reduced-motion highlighting and dismiss a glossary card with Escape, focus loss, and an outside tap. For pages with a search bar, run the [search checks](skills/html-artifact/references/search.md#test-search).
+Navigate the contents and glossary with a mouse, keyboard, and touch. Follow adjacent subtopics. Check reduced-motion highlighting and dismiss a glossary card with Escape, focus loss, and an outside tap. For pages with a search bar, run the [search checks](skills/html-artifact/references/search.md) at the end of that guide.

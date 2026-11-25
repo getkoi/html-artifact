@@ -1,0 +1,73 @@
+{
+  "language": "en-US",
+  "title": "HTTP status codes",
+  "typeAndDate": "Reference catalog example · November 23, 2026",
+  "intro": "A searchable catalog of common HTTP status codes. It shows the built-in search with 23 entries in four categories.",
+  "sectionsHtml": [
+    "<section id=\"lookup\">",
+    "  <h2>Look up a code</h2>",
+    "  <p>Type a number, a name, or a word from the definition. Use the filter to see one class of codes.</p>",
+    "  <div class=\"search\" data-search data-placeholder=\"Try 404, redirect, or cache\"></div>",
+    "</section>",
+    "<section>",
+    "  <h2>Success (2xx)</h2>",
+    "  <div class=\"cards\">",
+    "    <div class=\"card\" data-entry data-name=\"200 OK\" data-category=\"2xx Success\"><h4>200 OK</h4><p data-def>The request succeeded and the response carries the result.</p><p class=\"detail\"><span class=\"tag\" data-tone=\"series-1\">2xx Success</span></p></div>",
+    "    <div class=\"card\" data-entry data-name=\"201 Created\" data-category=\"2xx Success\"><h4>201 Created</h4><p data-def>The request created a new resource, usually named in the Location header.</p><p class=\"detail\"><span class=\"tag\" data-tone=\"series-1\">2xx Success</span></p></div>",
+    "    <div class=\"card\" data-entry data-name=\"202 Accepted\" data-category=\"2xx Success\"><h4>202 Accepted</h4><p data-def>The server accepted the request but has not finished processing it.</p><p class=\"detail\"><span class=\"tag\" data-tone=\"series-1\">2xx Success</span></p></div>",
+    "    <div class=\"card\" data-entry data-name=\"204 No Content\" data-category=\"2xx Success\"><h4>204 No Content</h4><p data-def>The request succeeded and the response has no body.</p><p class=\"detail\"><span class=\"tag\" data-tone=\"series-1\">2xx Success</span></p></div>",
+    "    <div class=\"card\" data-entry data-name=\"206 Partial Content\" data-category=\"2xx Success\"><h4>206 Partial Content</h4><p data-def>The response carries only the byte range the client asked for.</p><p class=\"detail\"><span class=\"tag\" data-tone=\"series-1\">2xx Success</span></p></div>",
+    "  </div>",
+    "</section>",
+    "<section>",
+    "  <h2>Redirection (3xx)</h2>",
+    "  <div class=\"cards\">",
+    "    <div class=\"card\" data-entry data-name=\"301 Moved Permanently\" data-category=\"3xx Redirection\"><h4>301 Moved Permanently</h4><p data-def>The resource has a new permanent URL in the Location header.</p><p class=\"detail\"><span class=\"tag\" data-tone=\"series-2\">3xx Redirection</span></p></div>",
+    "    <div class=\"card\" data-entry data-name=\"302 Found\" data-category=\"3xx Redirection\"><h4>302 Found</h4><p data-def>The resource is temporarily at another URL.</p><p class=\"detail\"><span class=\"tag\" data-tone=\"series-2\">3xx Redirection</span></p></div>",
+    "    <div class=\"card\" data-entry data-name=\"304 Not Modified\" data-category=\"3xx Redirection\"><h4>304 Not Modified</h4><p data-def>The cached copy is still valid, so the server sends no body.</p><p class=\"detail\"><span class=\"tag\" data-tone=\"series-2\">3xx Redirection</span></p></div>",
+    "    <div class=\"card\" data-entry data-name=\"307 Temporary Redirect\" data-category=\"3xx Redirection\"><h4>307 Temporary Redirect</h4><p data-def>Repeat the same request at another URL without changing the method.</p><p class=\"detail\"><span class=\"tag\" data-tone=\"series-2\">3xx Redirection</span></p></div>",
+    "    <div class=\"card\" data-entry data-name=\"308 Permanent Redirect\" data-category=\"3xx Redirection\"><h4>308 Permanent Redirect</h4><p data-def>Like 301, but the client must keep the same method and body.</p><p class=\"detail\"><span class=\"tag\" data-tone=\"series-2\">3xx Redirection</span></p></div>",
+    "  </div>",
+    "</section>",
+    "<section>",
+    "  <h2>Client errors (4xx)</h2>",
+    "  <div class=\"cards\">",
+    "    <div class=\"card\" data-entry data-name=\"400 Bad Request\" data-category=\"4xx Client error\"><h4>400 Bad Request</h4><p data-def>The server cannot parse or accept the request as sent.</p><p class=\"detail\"><span class=\"tag\" data-tone=\"series-3\">4xx Client error</span></p></div>",
+    "    <div class=\"card\" data-entry data-name=\"401 Unauthorized\" data-category=\"4xx Client error\"><h4>401 Unauthorized</h4><p data-def>The request lacks valid authentication credentials.</p><p class=\"detail\"><span class=\"tag\" data-tone=\"series-3\">4xx Client error</span></p></div>",
+    "    <div class=\"card\" data-entry data-name=\"403 Forbidden\" data-category=\"4xx Client error\"><h4>403 Forbidden</h4><p data-def>The server understood the request but refuses to authorize it.</p><p class=\"detail\"><span class=\"tag\" data-tone=\"series-3\">4xx Client error</span></p></div>",
+    "    <div class=\"card\" data-entry data-name=\"404 Not Found\" data-category=\"4xx Client error\"><h4>404 Not Found</h4><p data-def>The server has no resource at this URL.</p><p class=\"detail\"><span class=\"tag\" data-tone=\"series-3\">4xx Client error</span></p></div>",
+    "    <div class=\"card\" data-entry data-name=\"405 Method Not Allowed\" data-category=\"4xx Client error\"><h4>405 Method Not Allowed</h4><p data-def>The resource exists but does not support this method.</p><p class=\"detail\"><span class=\"tag\" data-tone=\"series-3\">4xx Client error</span></p></div>",
+    "    <div class=\"card\" data-entry data-name=\"409 Conflict\" data-category=\"4xx Client error\"><h4>409 Conflict</h4><p data-def>The request conflicts with the current state of the resource.</p><p class=\"detail\"><span class=\"tag\" data-tone=\"series-3\">4xx Client error</span></p></div>",
+    "    <div class=\"card\" data-entry data-name=\"410 Gone\" data-category=\"4xx Client error\"><h4>410 Gone</h4><p data-def>The resource was removed on purpose and will not return.</p><p class=\"detail\"><span class=\"tag\" data-tone=\"series-3\">4xx Client error</span></p></div>",
+    "    <div class=\"card\" data-entry data-name=\"422 Unprocessable Content\" data-category=\"4xx Client error\"><h4>422 Unprocessable Content</h4><p data-def>The syntax is valid, but the content fails validation.</p><p class=\"detail\"><span class=\"tag\" data-tone=\"series-3\">4xx Client error</span></p></div>",
+    "    <div class=\"card\" data-entry data-name=\"429 Too Many Requests\" data-category=\"4xx Client error\"><h4>429 Too Many Requests</h4><p data-def>The client sent too many requests in a given time window.</p><p class=\"detail\"><span class=\"tag\" data-tone=\"series-3\">4xx Client error</span></p></div>",
+    "  </div>",
+    "</section>",
+    "<section>",
+    "  <h2>Server errors (5xx)</h2>",
+    "  <div class=\"cards\">",
+    "    <div class=\"card\" data-entry data-name=\"500 Internal Server Error\" data-category=\"5xx Server error\"><h4>500 Internal Server Error</h4><p data-def>The server hit an unexpected condition.</p><p class=\"detail\"><span class=\"tag\" data-tone=\"series-5\">5xx Server error</span></p></div>",
+    "    <div class=\"card\" data-entry data-name=\"502 Bad Gateway\" data-category=\"5xx Server error\"><h4>502 Bad Gateway</h4><p data-def>A gateway or proxy got an invalid response from the upstream server.</p><p class=\"detail\"><span class=\"tag\" data-tone=\"series-5\">5xx Server error</span></p></div>",
+    "    <div class=\"card\" data-entry data-name=\"503 Service Unavailable\" data-category=\"5xx Server error\"><h4>503 Service Unavailable</h4><p data-def>The server is overloaded or down for maintenance.</p><p class=\"detail\"><span class=\"tag\" data-tone=\"series-5\">5xx Server error</span></p></div>",
+    "    <div class=\"card\" data-entry data-name=\"504 Gateway Timeout\" data-category=\"5xx Server error\"><h4>504 Gateway Timeout</h4><p data-def>A gateway or proxy did not get a response from upstream in time.</p><p class=\"detail\"><span class=\"tag\" data-tone=\"series-5\">5xx Server error</span></p></div>",
+    "  </div>",
+    "</section>"
+  ],
+  "sourcesHtml": [
+    "<ul class=\"sources\">",
+    "  <li><a href=\"https://www.rfc-editor.org/rfc/rfc9110\">RFC 9110: HTTP Semantics</a><span>June 2022.</span></li>",
+    "</ul>"
+  ],
+  "glossary": {
+    "URL": {
+      "x": "Uniform Resource Locator",
+      "d": "The address of a resource on the web.",
+      "s": "RFC 9110, section 4."
+    },
+    "proxy": {
+      "x": "Proxy",
+      "d": "An intermediary that forwards requests on behalf of clients.",
+      "s": "RFC 9110, section 3.7."
+    }
+  }
+}

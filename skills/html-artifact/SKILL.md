@@ -1,35 +1,56 @@
 ---
 name: "html-artifact"
-description: 'Create offline HTML reading pages with Paper and Box themes, a table of contents, a glossary, and reading settings. Use for guides, catalogs, and PRD/RFC maps when the user requests a paper-themed artifact, "tema papel", or /tema-papel.'
+description: 'Reading page: one offline HTML file for long-form material read in order or looked up, such as guides, reports, PRD or RFC maps, glossaries, and searchable catalogs. Use when the user wants long text turned into a page to read or share, or asks for "tema papel". Dashboards, apps, and decks belong to other tools.'
 ---
 
 # Reading pages
 
-Use facts, numbers, and examples from the supplied sources. Choose the requested **document language** independently of the conversation language. Read only its writing guide: [Brazilian Portuguese](references/writing/pt-BR.md) or [US English](references/writing/en-US.md). Existing inputs default to Brazilian Portuguese.
+Every number, date, name, and claim in the article traces to the supplied sources.
 
-## Generate a page
+## 1. Choose the language
 
-Use the template’s local font stacks throughout the page. For sans-serif text, prioritize San Francisco via the Apple system font and SF Pro family names. For serif text, use `ui-serif, "New York", "Source Serif", Georgia, serif` in that order. Omit embedded or remote fonts.
+Use the language the user names. If they name none, use the language they wrote the request in, whatever the language of the sources. Set `language` to `pt-BR` or `en-US`, and read only its writing guide: [pt-BR](references/writing/pt-BR.md) or [en-US](references/writing/en-US.md). Write the article, glossary, captions, accessible names, and search placeholder in that language. The generator supplies the interface labels.
 
-1. Supply the six content fields below. Set the optional `LANGUAGE` to `en-US` or `pt-BR`. Write the article, glossary entries, captions, accessible names, and any custom controls in that language. The generator supplies the built-in interface labels.
+## 2. Start from an example
 
-   ```json
-   {
-     "LANGUAGE": "en-US",
-     "TITLE": "Page title",
-     "TYPE_AND_DATE": "Document type and date",
-     "INTRO": "Opening paragraph.",
-     "SECTIONS_HTML": "<section><h2>Topic</h2><p>Article text.</p></section>",
-     "SOURCES_HTML": "<p>Source links and dates.</p>",
-     "GLOSSARY_JSON": {}
-   }
-   ```
+Copy the structure of the closest example:
 
-2. Use plain text for the title, type and date, and opening. In HTML fragments, write the markup and escape source text. Give each main section a direct `h2` child. The contents list uses headings from `h2` to `h6`. Keep existing IDs. Use `strong` for emphasis, `figcaption` for captions, and `class="detail"` for supporting text.
-3. Read the guides your page needs: [code](references/code.md), [diagrams](references/diagrams.md), [tables and cards](references/tables-and-cards.md), [formulas](references/formulas.md), or [charts](references/charts.md). For catalogs with about 20 entries or more, see [search](references/search.md).
-4. Define abbreviations and technical terms readers need. Use the article’s spelling as the glossary key. Each entry has a full name (`x`), a contextual definition (`d`), and a source (`s`). Use an empty object if no terms need definitions.
-5. Run `node <skill-directory>/scripts/generate.cjs content.json page.html` and deliver the HTML. In a text-only chat, request the [template](templates/artifact.html) and the matching interface dictionary ([pt-BR](locales/pt-BR.json) or [en-US](locales/en-US.json)). Fill the content and language fields. Replace each `{{ui.key}}` with its dictionary value. Escape plain text and labels for HTML, and encode `<` as `\u003c` in embedded JSON.
+- [guide.pt-BR.json](examples/guide.pt-BR.json): an RFC map with a callout, flow diagram, table with tags, bar chart, formula, code block, cards, and glossary.
+- [catalog.en-US.json](examples/catalog.en-US.json): a catalog of 23 entries with the built-in search and a category filter.
 
-## Check the page
+| Field | Content |
+| --- | --- |
+| `title`, `typeAndDate`, `intro` | Plain text. The generator escapes it. |
+| `introHtml` | Optional. Replaces `intro` when the opening needs markup, such as one `<strong>` sentence. |
+| `sectionsHtml`, `sourcesHtml` | HTML as one string, or a list of lines joined with line breaks. Escape source text inside it. |
+| `glossary` | See [Glossary](#glossary). |
 
-Verify sources, dates, links, and figure labels. Open the file offline, activate a glossary term if present, and check light, dark, and system modes. In a text-only chat, verify the fields and definitions and report that browser interactions remain untested.
+## 3. Write the sections
+
+Wrap each main topic in `<section>` and open it with an `<h2>`. Keep existing IDs. Use `strong` for emphasis, `.key` for a section’s one main point, `figcaption` for captions, and `class="detail"` for supporting text. The page stands alone: keep web links, and turn repository-relative links and local file paths into plain text or `code`.
+
+Read only the guides the page needs: [diagrams](references/diagrams.md), [charts](references/charts.md), [tables and cards](references/tables-and-cards.md), [formulas](references/formulas.md), [code](references/code.md), and the [palette](references/palette.md). For reference pages of about 20 entries or more, add the built-in [search](references/search.md).
+
+### Glossary
+
+Give every abbreviation and technical term a reader may not know an entry: `{ "term": { "x": "full name", "d": "definition in context", "s": "source" } }`. The key is the term exactly as the article spells it. Abbreviations in capitals are marked at every use; other terms once per section. Use `{}` when no term needs one.
+
+When the sources use a term without defining it, the entry may define it from general knowledge, and `s` then says so. On a page that is itself a glossary, the cards are the entries, and `glossary` holds only other terms.
+
+## 4. Generate
+
+```bash
+node <skill-directory>/scripts/generate.cjs content.json page.html
+```
+
+Run it until it prints no `warning:` lines. Save the page with a short descriptive name, such as `rfc-session-cache.html`, in the user’s working folder, with its content file beside it. Publish it if the session can publish HTML artifacts; otherwise give the user its path. Without Node, follow [text-only chats](references/text-only.md).
+
+## 5. Check
+
+```bash
+node <skill-directory>/scripts/check.cjs page.html --screenshots <dir>
+```
+
+Run it until every line is `PASS`. If it reports Playwright missing, ask the user before installing what it names, or use the browser route below. In the screenshots, every figure is legible and no labels overlap, in Paper light and Box dark. Then compare the page against the sources, item by item, until every number, date, name, and link matches.
+
+Without Node or Playwright, run the same checks in a browser you control. Open the page, run the whole of [check-page.js](scripts/check-page.js) in it, and fix every `FAIL` in the `lines` it returns. Then resize the window to about 375 px, run `htmlArtifactCheck({ only: ['narrow'] })`, and look at Paper light and Box dark yourself. If the browser tool will not run scripts on a local file, serve the folder over http first, for example with `python3 -m http.server`. Report any check you could not run.

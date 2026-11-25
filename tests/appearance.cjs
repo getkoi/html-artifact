@@ -11,8 +11,8 @@ const bars = roles.map((_, i) => `<rect data-tone="series-${i + 1}" x="${12 * i}
 const lines = roles.map((_, i) => `<polyline data-tone="series-${i + 1}" points="0,${i} 10,${i}"/>`);
 const codeSample = 'function exemplo() {\n  return "' + 'abc'.repeat(80) + '";\n}';
 const fields = {
-  TITLE: 'Guia de comandos', TYPE_AND_DATE: 'Guia', INTRO: 'Consulta rápida.',
-  SECTIONS_HTML: `<section><h2>Uso</h2><p>Digite <code>ajuda</code>.</p><pre><code>${codeSample}</code></pre>` +
+  title: 'Guia de comandos', typeAndDate: 'Guia', intro: 'Consulta rápida.',
+  sectionsHtml: `<section><h2>Uso</h2><p>Digite <code>ajuda</code>.</p><pre><code>${codeSample}</code></pre>` +
     `<div class="tablewrap"><table>${rows.join('')}</table></div>` +
     `<svg class="diagram-bars" viewBox="0 0 60 10">${bars.join('')}<rect data-tone="primary" fill="none" stroke="none"/></svg>` +
     `<svg class="diagram-lines" viewBox="0 0 10 5">${lines.join('')}</svg>` +
@@ -20,8 +20,8 @@ const fields = {
     `<div class="formula"><math display="block"><mfrac><msqrt><mi>x</mi></msqrt><msup><mi>y</mi><mn>2</mn></msup></mfrac><mo>=</mo><mi>${'x'.repeat(160)}</mi></math></div></section>` +
     '<section><h2>Referência</h2><p>O Terminal exibe a saída no terminal. A API consulta outra API.</p></section>' +
     '<section><h2>Detalhes</h2><p>Use o terminal.</p><div class="search"><input type="search"><select><option>Todos</option></select><button>Limpar</button></div></section>',
-  SOURCES_HTML: '<p>Documentação.</p>',
-  GLOSSARY_JSON: {
+  sourcesHtml: '<p>Documentação.</p>',
+  glossary: {
     terminal: { x: 'Terminal', d: 'Interface para executar comandos.', s: 'Manual de uso.' },
     API: { x: 'Interface', d: 'Comunicação entre programas.', s: 'Manual de uso.' }
   }

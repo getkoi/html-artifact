@@ -24,5 +24,11 @@
   "narrow": "Narrow",
   "wide": "Wide",
   "sources": "Sources",
-  "temporary": "These settings apply only to this reading session."
+  "temporary": "These settings apply only to this reading session.",
+  "search": "Search",
+  "clear": "Clear",
+  "allCategories": "All categories",
+  "resultOne": "1 result for “{q}”",
+  "resultMany": "{n} results for “{q}”",
+  "noResults": "No results for “{q}”. Try another word, an abbreviation, or another category."
 }

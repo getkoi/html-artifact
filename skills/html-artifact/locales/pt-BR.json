@@ -24,5 +24,11 @@
   "narrow": "Estreita",
   "wide": "Ampla",
   "sources": "Fontes",
-  "temporary": "O navegador aplicou os ajustes apenas nesta leitura."
+  "temporary": "O navegador aplicou os ajustes apenas nesta leitura.",
+  "search": "Buscar",
+  "clear": "Limpar",
+  "allCategories": "Todas as categorias",
+  "resultOne": "1 resultado para “{q}”",
+  "resultMany": "{n} resultados para “{q}”",
+  "noResults": "Nenhum resultado para “{q}”. Tente outra palavra, uma sigla ou outra categoria."
 }
