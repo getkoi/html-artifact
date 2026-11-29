@@ -281,6 +281,22 @@ header, main > section > p, main > section > h2, main > section > h3, .key { mar
 header { max-width:var(--measure); }
 button { font:var(--font-size-label) var(--sans); background:var(--color-surface-raised); color:var(--color-accent); border:1px solid var(--color-border-subtle); border-radius:6px; padding:8px 12px; min-height:40px; cursor:pointer; white-space:nowrap; }
 .ref { font:var(--font-size-note) var(--sans); white-space:nowrap; }
+.toggles { margin:16px 0 20px; padding:0; border:1px solid var(--color-border-subtle); border-radius:var(--radius-surface); background:var(--color-surface-raised); font:var(--font-size-compact)/1.45 var(--sans); }
+.toggle { display:flex; align-items:center; gap:12px; padding:12px 16px; cursor:pointer; }
+.toggle + .toggle { border-top:1px solid var(--color-border-subtle); }
+.toggle-text { flex:1; min-width:0; color:var(--color-text-primary); }
+.toggle-text b { display:block; font-size:var(--font-size-detail); font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--color-text-secondary); }
+.toggle input { position:absolute; width:1px; height:1px; margin:0; opacity:0; }
+.toggle-state { flex:none; min-width:3ch; text-align:right; font-size:var(--font-size-detail); color:var(--color-text-secondary); }
+.toggle-state::before { content:attr(data-off); }
+.toggle :checked ~ .toggle-state::before { content:attr(data-on); }
+.toggle-track { position:relative; flex:none; box-sizing:border-box; width:44px; height:26px; border:1px solid transparent; border-radius:13px; background:color-mix(in oklch, var(--color-text-secondary) 45%, var(--color-surface-raised)); transition:background-color .15s; }
+.toggle-track::after { content:""; position:absolute; top:2px; left:2px; box-sizing:border-box; width:20px; height:20px; border-radius:50%; background:var(--color-page-background); box-shadow:0 1px 2px var(--color-shadow); transition:transform .15s; }
+.toggle :checked ~ .toggle-track { background:var(--color-accent); }
+.toggle :checked ~ .toggle-track::after { transform:translateX(18px); }
+.toggle :focus-visible ~ .toggle-track { outline:2px solid var(--color-accent); outline-offset:2px; }
+.toggle :disabled ~ * { opacity:.5; cursor:not-allowed; }
+@media (forced-colors:active) { .toggle-track { border-color:CanvasText; } .toggle :checked ~ .toggle-track { background:Highlight; } .toggle-track::after { background:CanvasText; } }
 .card h4 { font-size:var(--font-size-card-title); color:var(--color-accent); font-variant-numeric:tabular-nums; }
 .sources { font:var(--font-size-caption)/1.5 var(--sans); padding-left:22px; }
 .sources li { margin-bottom:18px; }

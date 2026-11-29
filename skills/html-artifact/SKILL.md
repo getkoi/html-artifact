@@ -15,7 +15,7 @@ Use the language the user names. If they name none, use the language they wrote 
 
 Copy the structure of the closest example:
 
-- [guide.pt-BR.json](examples/guide.pt-BR.json): an RFC map with a callout, flow diagram, table with tags, bar chart, formula, code block, cards, and glossary.
+- [guide.pt-BR.json](examples/guide.pt-BR.json): an RFC map with a callout, flow diagram, table with tags, bar chart, formula, code block, toggle checklist, cards, and glossary.
 - [catalog.en-US.json](examples/catalog.en-US.json): a catalog of 23 entries with the built-in search and a category filter.
 
 | Field | Content |
@@ -29,7 +29,7 @@ Copy the structure of the closest example:
 
 Wrap each main topic in `<section>` and open it with an `<h2>`. Keep existing IDs. Use `strong` for emphasis, `.key` for a section’s one main point, `figcaption` for captions, and `class="detail"` for supporting text. The page stands alone: keep web links, and turn repository-relative links and local file paths into plain text or `code`.
 
-Read only the guides the page needs: [diagrams](references/diagrams.md), [charts](references/charts.md), [tables and cards](references/tables-and-cards.md), [formulas](references/formulas.md), [code](references/code.md), and the [palette](references/palette.md). For reference pages of about 20 entries or more, add the built-in [search](references/search.md).
+Read only the guides the page needs: [diagrams](references/diagrams.md), [charts](references/charts.md), [tables and cards](references/tables-and-cards.md), [formulas](references/formulas.md), [code](references/code.md), [toggles](references/toggles.md), and the [palette](references/palette.md). For reference pages of about 20 entries or more, add the built-in [search](references/search.md).
 
 ### Glossary
 
