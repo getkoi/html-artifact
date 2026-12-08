@@ -21,7 +21,8 @@ Give each drawing one point. Place comparisons side by side, flows in reading di
 
 - Labels inherit the figure’s font. Size them with `var(--font-size-diagram-label)`, and notes with `var(--font-size-diagram-note)`. Keep labels to one to three words and put explanations in the caption.
 - Use `currentColor` for text and strokes, and color only to carry meaning. A shape that holds a label takes a `-surface` fill; a colored label takes a `-text` fill (see the [palette](palette.md)). Add a legend when symbols or colors recur.
-- In captions and running text, point to a part of a figure by its label or its position, such as “the top block, marked *from reserves*.” Box draws every tone in gray, so a color name stops matching what the reader sees.
+- In captions and running text, point to a part of a figure by its label or its position, such as “the top block, marked *from reserves*.” The page draws every tone in gray, so a color name matches nothing the reader sees.
+- Draw connectors as horizontal and vertical segments, 1 px wide. Shapes take flat fills, text carries the meaning, and the drawing stays still.
 - Align elements on a 10 px grid. Leave 20% spare width in boxes, because the reader may switch fonts.
 
 ## Flows

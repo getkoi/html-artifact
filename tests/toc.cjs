@@ -110,7 +110,7 @@ async function run(browser, input) {
     } else {
       await link.hover();
       const transform = await link.locator('.rail-label').evaluate(el => getComputedStyle(el).transform);
-      assert.equal(transform, 'none', 'Movimento reduzido deve suprimir a ampliação');
+      assert.equal(transform, 'none', 'O sumário aberto fica parado');
       await link.click();
     }
 
@@ -153,19 +153,26 @@ async function checkWidths(browser) {
     await page.mouse.move(compact.x + 8, compact.y + 6);
     await first.waitFor({state:'visible'});
     const rows = await nav.getByRole('link').evaluateAll(links => links.map(link => link.getBoundingClientRect().y));
+    // The first topic is the current one and is already ink, so watch the second.
+    const second = nav.getByRole('link').nth(1);
+    const look = () => second.evaluate(link => {
+      const style = getComputedStyle(link);
+      return [style.backgroundColor, style.color, getComputedStyle(link.querySelector('.rail-label')).fontSize];
+    });
     await nav.getByRole('link').last().hover();
-    await page.waitForFunction(() => Number(getComputedStyle(document.querySelector('.rail a')).getPropertyValue('--proximity')) < .02);
-    const inkSize = label => {
-      const style = getComputedStyle(label);
-      return parseFloat(style.fontSize) * new DOMMatrixReadOnly(style.transform === 'none' ? undefined : style.transform).a;
-    };
-    const resting = await first.locator('.rail-label').evaluate(inkSize);
-    await first.hover();
-    await page.waitForFunction(() => Number(getComputedStyle(document.querySelector('.rail a')).getPropertyValue('--proximity')) > .98);
-    const peak = await first.locator('.rail-label').evaluate(inkSize);
-    assert.ok(peak > resting * 1.1, 'O texto sob o ponteiro deve se destacar');
+    const resting = await look();
+    await second.hover();
+    await page.waitForTimeout(250); // the wash fades in over 120 ms
+    const hovered = await look();
+    assert.notEqual(hovered[0], resting[0], 'A linha sob o ponteiro deve ganhar um fundo');
+    assert.notEqual(hovered[1], resting[1], 'A linha sob o ponteiro deve ganhar tinta');
+    assert.equal(hovered[2], resting[2], 'O texto não muda de tamanho sob o ponteiro');
+    assert.equal(await nav.locator('.rail-name').textContent(), 'Sumário');
+    assert.equal(await nav.locator('.rail-count').textContent(), '01 / 06');
+    const marker = await nav.locator('.rail-list').evaluate(list => getComputedStyle(list, '::after').height);
+    assert.ok(parseFloat(marker) > 20, 'O marcador acompanha o tópico atual: ' + marker);
     const after = await nav.getByRole('link').evaluateAll(links => links.map(link => link.getBoundingClientRect().y));
-    assert.ok(after.every((y,i) => Math.abs(y - rows[i]) <= 1), 'Ampliação deslocou o alvo de um tópico');
+    assert.ok(after.every((y,i) => Math.abs(y - rows[i]) <= 1), 'O ponteiro deslocou o alvo de um tópico');
     const geometry = await first.locator('.rail-label').evaluate(label => {
       const range = document.createRange();
       range.selectNodeContents(label);
@@ -174,7 +181,7 @@ async function checkWidths(browser) {
       return {left:text.left, right:text.right, panelLeft:panel.left, panelRight:panel.right};
     });
     assert.ok(geometry.left >= geometry.panelLeft && geometry.right <= Math.min(geometry.panelRight,390) + 1,
-      'Título médio cortado durante a ampliação: ' + JSON.stringify(geometry));
+      'Título médio cortado: ' + JSON.stringify(geometry));
     const sizes = [];
     for (const width of [390, 1024, 1600, 2400]) {
       await page.setViewportSize({width, height:800});
@@ -215,7 +222,7 @@ async function checkLegacyPage(browser) {
     assert.deepEqual(await page.evaluate(() => {
       const { readingSize, style } = document.documentElement.dataset;
       return [readingSize, style];
-    }), ['large', 'box']);
+    }), ['large', undefined]);
     await page.locator('#settings summary').click();
     await page.locator('input[name=size][value=small] + .tile').click();
     await page.reload();
@@ -229,6 +236,6 @@ async function checkLegacyPage(browser) {
     for (const input of ['mouse','keyboard','touch','long-list','no-popover']) await run(browser, input);
     await checkWidths(browser);
     await checkLegacyPage(browser);
-    console.log('Títulos, hierarquia H2–H6, navegação, ampliação e quebras de linha do sumário verificados.');
+    console.log('Títulos, hierarquia H2–H6, navegação, destaque sob o ponteiro e quebras de linha do sumário verificados.');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

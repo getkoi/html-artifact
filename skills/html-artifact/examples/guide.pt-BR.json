@@ -2,7 +2,7 @@
   "language": "pt-BR",
   "title": "Cache de sessões: mapa do RFC",
   "typeAndDate": "Exemplo de mapa de RFC · 23 de novembro de 2026",
-  "intro": "Este exemplo mostra todos os blocos da skill em uma página curta. O RFC fictício propõe um cache para reduzir a latência do login.",
+  "intro": "O RFC fictício propõe guardar as sessões em um cache para reduzir a latência do login. Este exemplo mostra todos os blocos da skill em uma página curta.",
   "sectionsHtml": [
     "<section id=\"resumo\">",
     "  <h2>Resumo</h2>",

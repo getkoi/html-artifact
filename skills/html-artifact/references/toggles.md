@@ -18,10 +18,10 @@ Wrap the list in `.toggles`. Each row is a `label.toggle` holding the text, a ch
 ```
 
 - The whole row is the click target, so the reader can tap the text or the switch.
-- `b` inside `.toggle-text` is an optional small-caps title above the question.
+- `b` inside `.toggle-text` is an optional small title above the question.
 - `.toggle-state` shows `data-on` or `data-off` next to the switch. Write both in the page language. It is hidden from assistive technology, which already announces the switch state.
-- Keep the checkbox in the DOM. Do not use `display:none` on it, or the row loses keyboard focus.
-- Do not reuse template class names, such as `.sw` (legend swatch) or `.tile` (settings preview), for custom controls. Their borders and sizes leak into the control.
+- Keep the checkbox in the DOM as written: the template hides it visually and it still takes keyboard focus.
+- Give custom controls class names of their own. Template names such as `.sw` (legend swatch) and `.tile` (settings preview) carry borders and sizes.
 
 ## Script
 
@@ -41,4 +41,4 @@ list.querySelectorAll('input').forEach(input => {
 });
 ```
 
-Done when each row toggles by click, by tap on its text, and by Space on the keyboard; focus shows a ring around the track; and the track reads clearly in Paper and Box, light and dark, and at 375 px with long questions.
+Done when each row toggles by click, by tap on its text, and by Space on the keyboard; focus shows a ring around the track; and the track reads clearly in light and dark, and at 375 px with long questions.

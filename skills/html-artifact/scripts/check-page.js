@@ -7,7 +7,7 @@
 // Report: { passed, failed, skipped, lines: ['PASS  name — detail', ...] }.
 // The page's reading settings and scroll position are restored afterwards.
 (() => {
-  const settingNames = ['style', 'appearance', 'size'];
+  const settingNames = ['appearance', 'size'];
   const input = (name, value) => document.querySelector(`#settings input[name="${name}"][value="${value}"]`);
 
   // Applies reading settings the way a reader would, by checking the radio buttons.
@@ -104,14 +104,12 @@
       else report(true, 'Contents list', 'hidden: fewer than two headings');
     },
     contrast(report) {
-      for (const style of ['paper', 'box']) {
-        for (const appearance of ['light', 'dark']) {
-          apply({ style, appearance });
-          const failures = contrastAudit();
-          report(!failures.length, `Text contrast on surfaces in ${style} ${appearance}`, failures.length
-            ? `${failures.length} below the minimum; lowest: ${failures.slice(0, 4).map(f => `${f.value.toFixed(2)} "${f.label}"`).join(', ')}`
-            : 'every text passes');
-        }
+      for (const appearance of ['light', 'dark']) {
+        apply({ appearance });
+        const failures = contrastAudit();
+        report(!failures.length, `Text contrast on surfaces in ${appearance}`, failures.length
+          ? `${failures.length} below the minimum; lowest: ${failures.slice(0, 4).map(f => `${f.value.toFixed(2)} "${f.label}"`).join(', ')}`
+          : 'every text passes');
       }
     },
     glossary(report) {

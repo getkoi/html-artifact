@@ -1,11 +1,9 @@
 ---
 name: "html-artifact"
-description: 'Reading page: one offline HTML file for long-form material read in order or looked up, such as guides, reports, PRD or RFC maps, glossaries, and searchable catalogs. Use when the user wants long text turned into a page to read or share, or asks for "tema papel". Dashboards, apps, and decks belong to other tools.'
+description: 'Reading page: one offline HTML file for long-form material read in order (guide, report, PRD or RFC map) or looked up (glossary, searchable catalog). Use when the user wants long text turned into a page to read or share.'
 ---
 
 # Reading pages
-
-Every number, date, name, and claim in the article traces to the supplied sources.
 
 ## 1. Choose the language
 
@@ -26,6 +24,10 @@ Copy the structure of the closest example:
 | `glossary` | See [Glossary](#glossary). |
 
 ## 3. Write the sections
+
+Every number, date, name, and claim traces to the supplied sources. Order the material by the reading flow in the language’s writing guide.
+
+The page is paper and ink: grays, square surfaces, 1px rules, serif text under sans headings. Style custom parts with the template’s classes and the [palette](references/palette.md) tokens alone, so they match.
 
 Wrap each main topic in `<section>` and open it with an `<h2>`. Keep existing IDs. Use `strong` for emphasis, `.key` for a section’s one main point, `figcaption` for captions, and `class="detail"` for supporting text. The page stands alone: keep web links, and turn repository-relative links and local file paths into plain text or `code`.
 
@@ -51,6 +53,6 @@ Run it until it prints no `warning:` lines. Save the page with a short descripti
 node <skill-directory>/scripts/check.cjs page.html --screenshots <dir>
 ```
 
-Run it until every line is `PASS`. If it reports Playwright missing, ask the user before installing what it names, or use the browser route below. In the screenshots, every figure is legible and no labels overlap, in Paper light and Box dark. Then compare the page against the sources, item by item, until every number, date, name, and link matches.
+Run it until every line is `PASS`. If it reports Playwright missing, ask the user before installing what it names, or use the browser route below. In the screenshots, every figure is legible and labels stay apart, in light and in dark. Then compare the page against the sources, item by item, until every number, date, name, and link matches.
 
-Without Node or Playwright, run the same checks in a browser you control. Open the page, run the whole of [check-page.js](scripts/check-page.js) in it, and fix every `FAIL` in the `lines` it returns. Then resize the window to about 375 px, run `htmlArtifactCheck({ only: ['narrow'] })`, and look at Paper light and Box dark yourself. If the browser tool will not run scripts on a local file, serve the folder over http first, for example with `python3 -m http.server`. Report any check you could not run.
+Without Node or Playwright, follow the [browser check](references/browser-check.md).
