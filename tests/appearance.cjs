@@ -58,15 +58,16 @@ function contrast(a, b) {
   return (high + .05) / (low + .05);
 }
 
-function checkMarks({ background, marks, explicit }, theme, mode) {
+function checkMarks({ background, marks, explicit }, mode) {
   assert.deepEqual(explicit, ['none', 'none']);
   for (const property of ['surface', 'bar']) {
     const colors = marks.map(mark => mark[property]);
-    assert.equal(new Set(colors.map(c => c.join(','))).size, roles.length, `${theme}/${mode}: ${property}`);
-    if (theme === 'box') assert.ok(colors.every(([r, g, b, a]) => r === g && g === b && a === 255));
+    assert.equal(new Set(colors.map(c => c.join(','))).size, roles.length, `${mode}: ${property}`);
+    // Koi ink leans two steps warm (#eeeeec); nothing carries a hue.
+    assert.ok(colors.every(([r, g, b, a]) => r === g && Math.abs(g - b) <= 2 && a === 255));
   }
   for (const [i, { surface, label, border, bar, line }] of marks.entries()) {
-    const description = `${theme}/${mode}: ${roles[i]}`;
+    const description = `${mode}: ${roles[i]}`;
     assert.deepEqual(bar, border, description);
     assert.deepEqual(line, border, description);
     assert.ok(contrast(surface, label) >= 4.5, `${description}, contraste do texto`);
@@ -74,7 +75,7 @@ function checkMarks({ background, marks, explicit }, theme, mode) {
   }
 }
 
-async function checkCorners(page, theme) {
+async function checkCorners(page) {
   const radii = await page.evaluate(() => {
     const selectors = ['pre', 'pre code', 'p code', '.tablewrap', 'table', 'th', 'td'];
     const corners = ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomLeftRadius', 'borderBottomRightRadius'];
@@ -85,34 +86,27 @@ async function checkCorners(page, theme) {
   });
   const search = await page.locator('.search > *').evaluateAll(controls => controls.map(el =>
     [el.getBoundingClientRect().height, getComputedStyle(el).borderTopLeftRadius]));
-  const control = [44, theme === 'box' ? '0px' : '8px'];
+  const control = [44, '0px'];
   assert.deepEqual(search, [control, control, control]);
-  if (theme === 'box') {
-    for (const [selector, values] of Object.entries(radii)) assert.deepEqual(values, [0, 0, 0, 0], selector);
-  } else {
-    assert.ok(radii['.tablewrap'].every(r => r > 0) && radii['p code'].every(r => r > 0));
-  }
+  for (const [selector, values] of Object.entries(radii)) assert.deepEqual(values, [0, 0, 0, 0], selector);
 }
 
-async function checkGlass(surface, opaque) {
+// Popups are flat: an opaque page color, a hairline, no glass and no shadow.
+async function checkFlat(surface) {
   await surface.waitFor({ state: 'visible' });
-  const { alpha, filter } = await surface.evaluate(element => {
+  const { alpha, filter, shadow } = await surface.evaluate(element => {
     const style = getComputedStyle(element);
     const pixel = document.createElement('canvas').getContext('2d');
     pixel.fillStyle = style.backgroundColor;
     pixel.fillRect(0, 0, 1, 1);
-    return { alpha: pixel.getImageData(0, 0, 1, 1).data[3], filter: style.backdropFilter };
+    return { alpha: pixel.getImageData(0, 0, 1, 1).data[3], filter: style.backdropFilter, shadow: style.boxShadow };
   });
-  if (opaque) {
-    assert.equal(alpha, 255);
-    assert.equal(filter, 'none');
-  } else {
-    assert.ok(Math.abs(alpha / 255 - .65) < .005, 'Opacidade do vidro: ' + alpha / 255);
-    assert.match(filter, /\bblur\(12px\)/);
-  }
+  assert.equal(alpha, 255);
+  assert.equal(filter, 'none');
+  assert.equal(shadow, 'none');
 }
 
-async function checkWhiteViewport(page) {
+async function checkPageViewport(page, background) {
   const clip = { x: page.viewportSize().width - 40, y: 100, width: 1, height: 1 };
   const image = await page.screenshot({ clip });
   const color = await page.evaluate(async src => {
@@ -123,23 +117,23 @@ async function checkWhiteViewport(page) {
     pixel.drawImage(img, 0, 0);
     return [...pixel.getImageData(0, 0, 1, 1).data];
   }, 'data:image/png;base64,' + image.toString('base64'));
-  assert.deepEqual(color, [255, 255, 255, 255], 'Fundo do Caixa claro com o sumário aberto');
+  assert.deepEqual(color, background, 'Fundo da página com o sumário aberto');
 }
 
-async function checkSurfaces(page, { scripts, opaque = false, white = false }) {
+async function checkSurfaces(page, { scripts, background }) {
   const summary = page.locator('#settings summary');
-  await checkGlass(page.locator('#settings .settings-panel'), opaque);
+  await checkFlat(page.locator('#settings .settings-panel'));
   if (!scripts) return;
   await summary.click();
 
   const nav = page.getByRole('navigation', { name:'Sumário' });
   await nav.getByRole('button', { name:'Sumário' }).press('Enter');
-  await checkGlass(nav, opaque);
-  if (white) await checkWhiteViewport(page);
+  await checkFlat(nav);
+  if (background) await checkPageViewport(page, background);
   await page.keyboard.press('Escape');
 
   await page.locator('main .gl').first().focus();
-  await checkGlass(page.getByRole('tooltip'), opaque);
+  await checkFlat(page.getByRole('tooltip'));
   await page.keyboard.press('Escape');
   await summary.click();
 }
@@ -191,38 +185,32 @@ async function run(browser, scripts) {
     await page.goto(url);
     await page.locator('#settings summary').click();
     const select = (name, value) => page.locator(`input[name="${name}"][value="${value}"] + .tile`).click();
-    const themeBackgrounds = [];
-    for (const theme of ['paper', 'box']) {
-      await select('style', theme);
-      await checkCorners(page, theme);
-      const manual = {};
-      for (const mode of ['dark', 'light']) {
-        await page.emulateMedia({ colorScheme: mode === 'dark' ? 'light' : 'dark' });
-        await select('appearance', mode);
-        manual[mode] = await palette(page);
-        checkMarks(manual[mode], theme, mode);
-        const { background, text } = manual[mode];
-        assert.equal(background[3], 255);
-        assert.equal(text[3], 255);
-        assert.ok(mode === 'dark' ? background[0] + 80 < text[0] : background[0] > text[0] + 80,
-          `Modo ${mode}, tema ${theme}, scripts ${scripts}: ${JSON.stringify(manual[mode])}`);
-        const white = theme === 'box' && mode === 'light';
-        if (white) assert.deepEqual(background, [255, 255, 255, 255]);
-        await checkSurfaces(page, { scripts, white });
-      }
-      themeBackgrounds.push(manual.light.background);
-      await select('appearance', 'system');
-      for (const mode of ['dark', 'light']) {
-        await page.emulateMedia({ colorScheme: mode });
-        assert.deepEqual(await palette(page), manual[mode]);
-      }
+    assert.equal(await page.locator('#settings input[name="style"]').count(), 0, 'A página tem um tema só');
+    await checkCorners(page);
+    const manual = {};
+    const paper = { dark: [24, 24, 24, 255], light: [250, 250, 250, 255] };
+    for (const mode of ['dark', 'light']) {
+      await page.emulateMedia({ colorScheme: mode === 'dark' ? 'light' : 'dark' });
+      await select('appearance', mode);
+      manual[mode] = await palette(page);
+      checkMarks(manual[mode], mode);
+      const { background, text } = manual[mode];
+      assert.deepEqual(background, paper[mode]);
+      assert.ok(text[0] === text[1] && Math.abs(text[1] - text[2]) <= 2 && text[3] === 255, 'Tinta sem matiz');
+      assert.ok(mode === 'dark' ? background[0] + 80 < text[0] : background[0] > text[0] + 80,
+        `Modo ${mode}, scripts ${scripts}: ${JSON.stringify(manual[mode])}`);
+      await checkSurfaces(page, { scripts, background });
     }
-    assert.notDeepEqual(themeBackgrounds[0], themeBackgrounds[1]);
+    await select('appearance', 'system');
+    for (const mode of ['dark', 'light']) {
+      await page.emulateMedia({ colorScheme: mode });
+      assert.deepEqual(await palette(page), manual[mode]);
+    }
     const media = await context.newCDPSession(page);
     try {
       for (const [name, value] of [['prefers-reduced-transparency', 'reduce'], ['prefers-contrast', 'more']]) {
         await media.send('Emulation.setEmulatedMedia', { features: [{ name, value }] });
-        await checkSurfaces(page, { scripts, opaque: true });
+        await checkSurfaces(page, { scripts });
       }
     } finally {
       await media.send('Emulation.setEmulatedMedia', { features: [] });
@@ -258,6 +246,6 @@ async function run(browser, scripts) {
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
   try {
     for (const scripts of [true, false]) await run(browser, scripts);
-    console.log('Modos de cor, fundo branco, persistência, cantos, contraste das cinco categorias e vidro dos três painéis verificados.');
+    console.log('Modos de cor, papel e tinta sem matiz, persistência, cantos, contraste das cinco categorias e os três painéis planos verificados.');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

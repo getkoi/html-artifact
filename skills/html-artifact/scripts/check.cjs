@@ -118,13 +118,11 @@ async function main() {
     const inPage = await page.evaluate(() => htmlArtifactCheck({ only: htmlArtifactCheck.checks.filter(c => c !== 'offline' && c !== 'narrow') }));
     lines.push(...inPage.lines);
     if (shots) {
-      for (const style of ['paper', 'box']) {
-        for (const appearance of ['light', 'dark']) {
-          await page.evaluate(settings => htmlArtifactCheck.apply(settings), { style, appearance });
-          await snap(`${style}-${appearance}.png`);
-        }
+      for (const appearance of ['light', 'dark']) {
+        await page.evaluate(settings => htmlArtifactCheck.apply(settings), { appearance });
+        await snap(`${appearance}.png`);
       }
-      await page.evaluate(() => htmlArtifactCheck.apply({ style: 'paper', appearance: 'system' }));
+      await page.evaluate(() => htmlArtifactCheck.apply({ appearance: 'system' }));
     }
 
     await page.setViewportSize({ width: 375, height: 812 });

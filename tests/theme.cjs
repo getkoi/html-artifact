@@ -35,8 +35,8 @@ writeFileSync(file, generateHtml(require('../skills/html-artifact/examples/guide
           const input = document.querySelector(`#settings input[name=appearance][value=${pick}]`);
           input.checked = true;
           input.dispatchEvent(new Event('change', { bubbles: true }));
-          const lightness = parseFloat(getComputedStyle(document.body).backgroundColor.match(/oklch\(([\d.]+)/)[1]);
-          return lightness > 0.5 ? 'light' : 'dark';
+          const red = Number(getComputedStyle(document.body).backgroundColor.match(/rgb\((\d+)/)[1]);
+          return red > 127 ? 'light' : 'dark';
         }, pick);
         const expected = pick !== 'system' ? pick : (host || os);
         if (shown !== expected) failures.push(`os=${os} host=${host || 'system'} picker=${pick}: ${shown}, expected ${expected}`);
